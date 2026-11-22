@@ -21,7 +21,6 @@
         nixpkgs-overlay.overlays.default
       ];
 
-      # Hopefully possible to do this a bit less cursed with Nix 2.35
       patchFlake =
         src: patches: system:
         if patches == [ ] then
@@ -34,23 +33,11 @@
                 inherit src patches;
               }
             );
-            self =
-              let
-                inputs = src.inputs;
-                outputs = (import "${patchedSrc.outPath}/flake.nix").outputs { inherit self; };
-                sourceInfo = src.sourceInfo // {
-                  inherit (patchedSrc) outPath;
-                };
-              in
-              inputs
-              // outputs
-              // sourceInfo
-              // {
-                inherit inputs outputs sourceInfo;
-                _type = "flake";
-              };
+            forceRealization = import "${patchedSrc.outPath}/flake.nix";
           in
-          self;
+          lib.seq forceRealization (
+            builtins.getFlake (/. + lib.unsafeDiscardStringContext patchedSrc.outPath)
+          );
       importPkgs =
         flake: system:
         import (flake system) {

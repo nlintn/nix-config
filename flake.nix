@@ -94,6 +94,8 @@
             inputs = inputs';
             pkgs-stable = pkgs-stable system;
             pkgs-unstable = pkgs-unstable system;
+            pkgs-default = specialArgs.pkgs-stable;
+            private = import ./private specialArgs.pkgs-default;
           }
           // extraAttrs;
         in
@@ -115,7 +117,6 @@
           lib
           ;
         genSpecialArgs = genSpecialArgs defaultSystem;
-        pkgs = pkgs-unstable defaultSystem;
       };
     in
     {

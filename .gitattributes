@@ -1,3 +1,5 @@
 .gitattributes !filter !diff
 
 *.age filter=git-crypt diff=git-crypt
+private/** filter=git-crypt diff=git-crypt
+private/default.nix !filter !diff

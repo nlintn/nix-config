@@ -18,6 +18,7 @@ let
       specialArgs = genSpecialArgs system {
         inherit module-common;
         nixSystemName = n;
+        pkgs-default = if use-nixpkgs-stable then specialArgs.pkgs-stable else specialArgs.pkgs-unstable;
       };
     in
     lib'.nixosSystem {

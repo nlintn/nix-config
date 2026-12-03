@@ -34,10 +34,13 @@ let
     "widget.use-xdg-desktop-portal.file-picker" = 1;
     "widget.use-xdg-desktop-portal.location" = 1;
     "widget.use-xdg-desktop-portal.mime-handler" = 1;
-    "widget.use-xdg-desktop-portal.native-messaging" = 2;
-    "widget.use-xdg-desktop-portal.notification" = 1;
     "widget.use-xdg-desktop-portal.open-uri" = 1;
     "widget.use-xdg-desktop-portal.settings" = 1;
+
+    # native messaging and notifications not working with desktop portal
+    "widget.use-xdg-desktop-portal.native-messaging" = 0;
+    "widget.use-xdg-desktop-portal.native-messaging-proxy" = 0;
+    "widget.use-xdg-desktop-portal.notification" = 0;
 
     # extensions
     "extensions.autoDisableScopes" = 0;

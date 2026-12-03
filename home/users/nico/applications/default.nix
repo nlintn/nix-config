@@ -30,6 +30,7 @@
     ./obs-studio.nix
     ./opencode
     ./ssh.nix
+    ./steam.nix
     ./swayimg.nix
     ./thunderbird.nix
     ./tmux
@@ -39,7 +40,12 @@
 
   programs.chromium = {
     enable = true;
-    package = pkgs.ungoogled-chromium;
+    package = pkgs.ungoogled-chromium.expandJail (
+      combinators: with combinators; [
+        (host-xdg.config "chromium/NativeMessagingHosts" false)
+        (host-run "app/org.keepassxc.KeePassXC" false)
+      ]
+    );
     commandLineArgs = [
       "--no-default-browser-check"
       "--password-store=basic"

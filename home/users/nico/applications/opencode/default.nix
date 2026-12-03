@@ -40,26 +40,14 @@ in
 {
   programs.opencode = {
     enable = true;
-    package = pkgs.jail pkgs.opencode (
+    package = pkgs.opencode.expandJail (
       combinators: with combinators; [
-        (base-xdg "ai.opencode.opencode")
-        (add-pkg-deps [ command-not-found ])
-        (readonly "/etc/group")
-        (readonly "/etc/passwd")
         (set-env "OPENCODE_DISABLE_FREE_MODELS" "true")
         (set-env "OPENCODE_DISABLE_LSP_DOWNLOAD" "true")
-        fwd-path
-        locale
-        network
-        nix-daemon
-        no-new-session
-        time-zone
-        wayland
-        persist-base-dirs
-        (mount-home-dir config.xdg.configFile "opencode")
+        (add-pkg-deps [ command-not-found ])
+        (bind-xdg-entries.config config.xdg.configFile "opencode/")
         (readonly deepseekApiKey)
         (readonly morpheusApiKey)
-        mount-cwd
       ]
     );
     settings = {
@@ -71,6 +59,10 @@ in
           ;
       };
       lsp = true;
+      plugin = [
+        "opencode-antigravity-auth"
+        "opencode-cache-hit"
+      ];
     };
     cli = {
       theme = {

@@ -1,12 +1,21 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }:
 
+let
+  cfgFile = "swayimg/init.lua";
+in
 {
+  xdg.configFile.${cfgFile}.enable = false;
+
   programs.swayimg = {
     enable = true;
+    package = pkgs.swayimg.expandJail (c: [
+      (c.bind-xdg-entry.config config.xdg.configFile cfgFile)
+    ]);
     initLua = /* lua */ ''
       swayimg.mode = "viewer"
 

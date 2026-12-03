@@ -19,10 +19,6 @@
       openFirewall = true;
     };
     nix-ld.enable = true;
-    steam = {
-      enable = true;
-      extraCompatPackages = [ pkgs.proton-ge-bin ];
-    };
     wireshark.enable = true;
     xfconf.enable = true;
     zsh.enable = true;

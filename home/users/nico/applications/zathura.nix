@@ -7,21 +7,16 @@
 
 let
   inherit (lib-custom.conversions) hexAToRGBA;
+
+  cfgFile = "zathura/zathurarc";
 in
 {
-  xdg.configFile."zathura/zathurarc".enable = false;
+  xdg.configFile.${cfgFile}.enable = false;
   programs.zathura = {
     enable = true;
-    package = pkgs.jail pkgs.zathura (
-      combinators: with combinators; [
-        (base-xdg "org.pwmt.zathura")
-        gui-enhanced
-        (readonly (xdg-user-dir "documents"))
-        (readonly (xdg-user-dir "download"))
-        (mount-home-file config.xdg.configFile."zathura/zathurarc")
-        readonly-runtime-args
-      ]
-    );
+    package = pkgs.zathura.expandJail (c: [
+      (c.bind-xdg-entry.config config.xdg.configFile cfgFile)
+    ]);
     mappings = {
       "<Return>" = "navigate next";
       "<S-Return>" = "navigate previous";

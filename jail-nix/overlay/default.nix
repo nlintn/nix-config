@@ -1,26 +1,17 @@
-pkgs: combinators:
+jail: final: prev:
 
-with combinators; {
-  diebahn = [
-    (base-xdg "de.schmidhuberj.DieBahn")
-    gui-enhanced
-    network
-  ];
-  telegram-desktop = [
-    (base-xdg "org.telegram.desktop")
-    persist-base-dirs
-    gui-enhanced
-    network
-    sys-tray
-    notifications
-    (readwrite (xdg-user-dir "download"))
-  ];
-  pdfarranger = [
-    (base-xdg "com.github.jeromerobert.pdfarranger")
-    shared-tmp
-    (readwrite (noescape "~"))
-    persist-base-dirs
-    gui-enhanced
-    readwrite-runtime-args
-  ];
-}
+let
+  lib = prev.lib;
+  f =
+    pkgs:
+    lib.mapAttrs (
+      n: v:
+      (
+        if lib.isList v then
+          jail pkgs.${n} v
+        else
+          (lib.makeExtensible (_: pkgs.${n})).extend (_: prev: f prev v)
+      )
+    );
+in
+f prev (import ./packages.nix final jail.combinators)

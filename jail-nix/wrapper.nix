@@ -11,11 +11,13 @@ let
   jail-unwrapped = jail-nix-patched.extend {
     inherit pkgs;
     additionalCombinators = import ./combinators.nix pkgs;
-    basePermissions = import ./base-permissions.nix pkgs;
+    basePermissions = combinators: [ combinators.base-min ];
   };
 
   jail-wrapped = jail-unwrapped // {
     unwrapped = jail-unwrapped;
+    wrapped = jail-wrapped;
+    expand = pkg: permissions: jail-wrapped pkg (pkg.permissions ++ permissions);
     __functor =
       self: pkg: permissions:
       let
@@ -72,13 +74,109 @@ let
           s: ''-e "s|${lib.escapeRegex s.from}|${s.to}|g"''
         ) substitutions;
 
-        jailed =
-          pkgs.runCommandLocal unjailed.name
+        rewriteDesktopItem =
+          item:
+          if !(lib.isAttrs item) || !(item ? outPath) then
+            item
+          else
+            let
+              pathReplacements = lib.map (o: {
+                from = toString unjailed.${o};
+                to = toString jailed.${o};
+              }) outputs;
+
+              replacePaths =
+                text:
+                lib.replaceStrings (lib.map (r: r.from) pathReplacements) (lib.map (r: r.to) pathReplacements) text;
+
+              rewrittenText = if item ? text && builtins.isString item.text then replacePaths item.text else null;
+
+              copyAndRewrite = pkgs.runCommandLocal (item.name or "desktop-item") { } ''
+                mkdir -p "$out"
+                cp -r ${item}/. "$out"/
+                chmod -R u+w "$out"
+                ${lib.concatMapStrings (o: ''
+                  ${lib.getExe' pkgs.findutils "find"} "$out" -type f -print0 |
+                    ${lib.getExe' pkgs.findutils "xargs"} -0 -r ${lib.getExe pkgs.gnused} -i \
+                      -e "s|${lib.escapeRegex (toString unjailed.${o})}|${toString jailed.${o}}|g" --
+                '') outputs}
+              '';
+            in
+            if rewrittenText != null then
+              if rewrittenText == item.text then
+                item
+              else if item ? destination then
+                pkgs.writeTextFile {
+                  inherit (item) name destination;
+                  text = rewrittenText;
+                }
+              else
+                copyAndRewrite
+            else
+              copyAndRewrite;
+
+        jailed = (
+          pkgs.runCommandLocal "${unjailed.name}-jailed"
             {
-              inherit (unjailed) meta outputs;
-              passthru = unjailed.passthru // {
-                inherit jailed unjailed permissions;
-              };
+              inherit (unjailed)
+                meta
+                outputs
+                ;
+              passthru = lib.mergeAttrsList [
+                (unjailed.passthru or { })
+                {
+                  inherit jailed unjailed permissions;
+                  expandJail =
+                    additionalPermissions:
+                    self unjailed (
+                      if lib.isList permissions && lib.isList additionalPermissions then
+                        permissions ++ additionalPermissions
+                      else if lib.isList permissions then
+                        (combinators: permissions ++ additionalPermissions combinators)
+                      else if lib.isList additionalPermissions then
+                        (combinators: permissions combinators ++ additionalPermissions)
+                      else
+                        (combinators: permissions combinators ++ additionalPermissions combinators)
+                    );
+                }
+
+                (lib.optionalAttrs (unjailed ? withPackages) {
+                  withPackages = args: self (unjailed.passthru.withPackages args) permissions;
+                })
+                (lib.optionalAttrs (unjailed ? withPlugins) {
+                  withPlugins = args: self (unjailed.passthru.withPlugins args) permissions;
+                })
+                (lib.optionalAttrs (unjailed ? withAddons) {
+                  withAddons = args: self (unjailed.passthru.withAddons args) permissions;
+                })
+
+                # (lib.optionalAttrs (unjailed ? name) { inherit (unjailed) name; })
+                (lib.optionalAttrs (unjailed ? pname) { inherit (unjailed) pname; })
+                (lib.optionalAttrs (unjailed ? version) { inherit (unjailed) version; })
+                (lib.optionalAttrs (unjailed ? src) { inherit (unjailed) src; })
+
+                (lib.optionalAttrs (unjailed ? desktopItem) {
+                  desktopItem = rewriteDesktopItem unjailed.desktopItem;
+                })
+                (lib.optionalAttrs (unjailed ? desktopItems) {
+                  desktopItems =
+                    if lib.isList unjailed.desktopItems then
+                      lib.map rewriteDesktopItem unjailed.desktopItems
+                    else
+                      rewriteDesktopItem unjailed.desktopItems;
+                })
+
+                # Preserve package-level `override` while re-jailing the result.
+                (lib.optionalAttrs (unjailed ? override) {
+                  override = {
+                    __functionArgs = lib.functionArgs unjailed.override;
+                    __functor = _: args: self (unjailed.override args) permissions;
+                  };
+                })
+                (lib.optionalAttrs (unjailed ? overrideAttrs) {
+                  overrideAttrs = args: self (unjailed.overrideAttrs args) permissions;
+                })
+              ];
               # The result is only a tree of symlinks, so there is nothing to patch or strip.
               dontFixup = true;
             }
@@ -122,7 +220,8 @@ let
                   ${lib.getExe pkgs.gnugrep} -FIlZ ${grepPatterns} -- \
                   || true
               )
-            '';
+            ''
+        );
       in
       jailed;
   };

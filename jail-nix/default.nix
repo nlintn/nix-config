@@ -3,11 +3,9 @@ jail-nix:
 final: prev:
 
 let
-  pkgs = final;
-  lib = prev.lib;
-  jail = import ./wrapper.nix jail-nix pkgs;
+  jail = import ./wrapper.nix jail-nix final;
 in
-(import ./overlay pkgs jail.combinators |> lib.mapAttrs (n: v: jail prev.${n} v))
+import ./overlay jail final prev
 // {
   inherit jail;
 }

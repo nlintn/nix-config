@@ -1,8 +1,104 @@
+diff --git a/lib/combinators/bind-nix-store-runtime-closure.nix b/lib/combinators/bind-nix-store-runtime-closure.nix
+index 33f488a..5c97ac9 100644
+--- a/lib/combinators/bind-nix-store-runtime-closure.nix
++++ b/lib/combinators/bind-nix-store-runtime-closure.nix
+@@ -66,12 +66,15 @@ in
+               done <<< "$(jq -r '.runtime | map(.path) | sort | .[]' "$NIX_ATTRS_JSON_FILE")"
+             '';
+       in
+-      compose [
+-        # Use `--args` and a file descriptor here in case the runtime
+-        # closure is huge, to avoid running into argv size limitations
+-        (add-runtime "exec {RUNTIME_CLOSURE_BIND_ARGS_FD}<${bindArgs}")
+-        (unsafe-add-raw-args "--args \"$RUNTIME_CLOSURE_BIND_ARGS_FD\"")
+-      ] state
++      if state.fullNixStore or false then
++        state
++      else
++        compose [
++          # Use `--args` and a file descriptor here in case the runtime
++          # closure is huge, to avoid running into argv size limitations
++          (add-runtime "exec {RUNTIME_CLOSURE_BIND_ARGS_FD}<${bindArgs}")
++          (unsafe-add-raw-args "--args \"$RUNTIME_CLOSURE_BIND_ARGS_FD\"")
++        ] state
+     )
+   );
+ }
 diff --git a/lib/combinators/dbus.nix b/lib/combinators/dbus.nix
-index 658c7d1..bd9f873 100644
+index 658c7d1..2e65172 100644
 --- a/lib/combinators/dbus.nix
 +++ b/lib/combinators/dbus.nix
-@@ -72,10 +72,48 @@ in
+@@ -15,51 +15,41 @@ let
+     include-once
+     noescape
+     readwrite
++    rw-bind
+     set-env
+     unsafe-dbus
++    unsafe-system-bus
+     ;
+-in
+-{
+-  sig = "{ own? :: [String], talk? :: [String], see? :: [String], call? :: [String], broadcast? :: [String] } -> Permission";
+-  doc = ''
+-    Grants access to dbus, using
+-    [`xdg-dbus-proxy`](https://github.com/flatpak/xdg-dbus-proxy) (inside a
+-    jail itself) to filter messages that can be sent/received.
+ 
+-    All of the args in the passed attrset turn into arguments for
+-    `xdg-dbus-proxy`. They are all optional.
++  busConfig = {
++    session = {
++      envVar = "DBUS_SESSION_BUS_ADDRESS";
++    };
++    system = {
++      envVar = "DBUS_SYSTEM_BUS_ADDRESS";
++    };
++  };
+ 
+-    Example:
+-    ```
+-    dbus {
+-      talk = [
+-        "ca.desrt.dconf"
+-        "org.a11y.Bus"
+-        "org.freedesktop.DBus"
+-        "org.freedesktop.portal.*"
+-        "org.gtk.vfs"
+-        "org.gtk.vfs.*"
+-      ];
+-    }
+-    ```
++  buses = [
++    "session"
++    "system"
++  ];
+ 
+-    Multiple calls to `dbus` will only run a single xdg-dbus-proxy with a
+-    union of all passed own/talk/see/call/broadcast permissions. This makes
+-    it possible to write wrapper combinators for specific dbus permissions
+-    and use them in conjunction with each other.
+-  '';
+-  impl =
++  mkPermission =
+     {
++      bus ? "session",
+       own ? [ ],
+       talk ? [ ],
+       see ? [ ],
+       call ? [ ],
+       broadcast ? [ ],
+     }:
++    assert lib.assertMsg (builtins.elem bus buses) "dbus: bus must be either \"session\" or \"system\"";
+     compose [
+       # Just set the options on state so dbus can be called multiple times
+       (helpers.pushState "dbusPermissions" {
+         inherit
++          bus
+           own
+           talk
+           see
+@@ -72,55 +62,174 @@ in
          defer (
            state:
            let
@@ -12,52 +108,70 @@ index 658c7d1..bd9f873 100644
 -            ];
 +            appId = state.appId or null;
 +
++            busPermissions = bus: lib.filter (p: (p.bus or "session") == bus) state.dbusPermissions;
++            sessionActive = busPermissions "session" != [ ];
++            systemActive = busPermissions "system" != [ ];
++            activeBuses = lib.filter (bus: busPermissions bus != [ ]) buses;
+ 
+             getFlags =
+-              type:
+-              lib.pipe state.dbusPermissions [
++              bus: type:
++              lib.pipe (busPermissions bus) [
+                 (map (p: p.${type}))
+                 lib.flatten
+                 lib.unique
+                 (map (id: "--${type}=${lib.escapeShellArg id}"))
+               ];
+ 
+-            args = [
+-              "--filter"
+-            ]
+-            ++ getFlags "own"
+-            ++ getFlags "talk"
+-            ++ getFlags "see"
+-            ++ getFlags "call"
+-            ++ getFlags "broadcast";
++            busArgs =
++              bus:
++              let
++                inherit (busConfig.${bus}) envVar;
++                addressRef = "\"$" + envVar + "\"";
++                socketRef = "\"$PROXIED_DBUS_SOCKET_DIR/${bus}\"";
++              in
++              [
++                addressRef
++                socketRef
++                "--filter"
++              ]
++              ++ getFlags bus "own"
++              ++ getFlags bus "talk"
++              ++ getFlags bus "see"
++              ++ getFlags bus "call"
++              ++ getFlags bus "broadcast";
++
++            proxyArgs = lib.concatMap busArgs activeBuses;
++
 +            proxy = jail "xdg-dbus-proxy" pkgs.xdg-dbus-proxy (
 +              [
-+                unsafe-dbus
-+
 +                (readwrite (noescape "\"$PROXIED_DBUS_SOCKET_DIR\""))
 +              ]
-+              ++ (lib.optionals (appId != null) [
-+
++              ++ (lib.optionals sessionActive [ unsafe-dbus ])
++              ++ (lib.optionals systemActive [ unsafe-system-bus ])
++              ++ (lib.optionals (sessionActive && appId != null) [
 +                (add-runtime ''
-+                  portal_app_id=${lib.escapeShellArg appId}
-+                  portal_instance_id="$(cat /proc/sys/kernel/random/uuid)"
-+                  portal_instance_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}/.flatpak/$portal_instance_id"
-+
-+                  mkdir -p -- "$portal_instance_dir"
-+                  chmod 700 -- "$portal_instance_dir"
-+                  umask 077
-+
-+                  cat > "$portal_instance_dir/flatpak-info" <<EOF
-+                  [Application]
-+                  name=$portal_app_id
-+
-+                  [Instance]
-+                  instance-id=$portal_instance_id
-+                  EOF
-+
-+                  exec {portal_info_fd}>"$portal_instance_dir/bwrapinfo.json"
-+
-+                  RUNTIME_ARGS+=(
-+                    --ro-bind "$portal_instance_dir/flatpak-info" /.flatpak-info
-+                    --info-fd "$portal_info_fd"
-+                  )
-+                '')
-+
-+                (add-cleanup ''
 +                  if [ -n "''${portal_instance_dir:-}" ]; then
-+                    rm -rf -- "$portal_instance_dir"
++                    umask 077
++                    exec {portal_info_fd}>"$portal_instance_dir/bwrapinfo.json"
++
++                    RUNTIME_ARGS+=(
++                      --ro-bind "$portal_instance_dir/flatpak-info" /.flatpak-info
++                      --info-fd "$portal_info_fd"
++                    )
 +                  fi
 +                '')
 +              ])
 +            );
- 
-             getFlags =
-               type:
-@@ -95,31 +133,48 @@ in
-             ++ getFlags "call"
-             ++ getFlags "broadcast";
            in
 -          compose [
 -            (add-runtime ''
@@ -79,52 +193,174 @@ index 658c7d1..bd9f873 100644
 -              kill "$PROXY_PID"
 -              if [ -e "''${PROXIED_DBUS_SOCKET_DIR-}" ]; then
 -                rm -rf "$PROXIED_DBUS_SOCKET_DIR"
-+          compose (
-+            [
-+              (add-runtime ''
-+                PROXIED_DBUS_SOCKET_DIR=$(mktemp -d)
-+                export PROXIED_DBUS_SOCKET_DIR
-+                PROXIED_DBUS_SOCKET="$PROXIED_DBUS_SOCKET_DIR/socket"
-+                mkfifo "$PROXIED_DBUS_SOCKET_DIR/ready"
-+                exec {XDG_DBUS_PROXY_READY_FD}<>"$PROXIED_DBUS_SOCKET_DIR/ready"
-+                ${lib.getExe proxy} \
-+                  "$DBUS_SESSION_BUS_ADDRESS" \
-+                  "$PROXIED_DBUS_SOCKET" \
-+                  --fd="$XDG_DBUS_PROXY_READY_FD" \
-+                  ${lib.concatStringsSep " " args} \
-+                  &
-+                PROXY_PID=$!
-+                IFS= read -rn1 -u "$XDG_DBUS_PROXY_READY_FD"
-+              '')
-+              (add-cleanup ''
-+                kill "$PROXY_PID"
-+                if [ -e "''${PROXIED_DBUS_SOCKET_DIR-}" ]; then
-+                  rm -rf "$PROXIED_DBUS_SOCKET_DIR"
-+                fi
-+              '')
-+              (readwrite (noescape "\"$PROXIED_DBUS_SOCKET_DIR\""))
-+              (set-env "DBUS_SESSION_BUS_ADDRESS" (noescape "\"unix:path=$PROXIED_DBUS_SOCKET\""))
-+            ]
-+            ++ (lib.optional (appId != null) (add-runtime ''
-+              portal_docs="''${XDG_RUNTIME_DIR:-/run/user/$UID}/doc/by-app/"${lib.escapeShellArg appId}
-+
-+              if [ ! -d "$portal_docs" ]; then
-+                echo "Element document-portal view is missing: $portal_docs" >&2
-+                exit 1
-               fi
+-              fi
 -            '')
 -            (readwrite (noescape "\"$PROXIED_DBUS_SOCKET_DIR\""))
 -            (set-env "DBUS_SESSION_BUS_ADDRESS" (noescape "\"unix:path=$PROXIED_DBUS_SOCKET\""))
 -          ] state
++          if activeBuses == [ ] then
++            state
++          else
++            compose (
++              [
++                (add-runtime ''
++                  ${lib.optionalString (sessionActive && appId != null) ''
++                    portal_app_id=${lib.escapeShellArg appId}
++                    portal_instance_id="$(cat /proc/sys/kernel/random/uuid)"
++                    portal_instance_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}/.flatpak/$portal_instance_id"
 +
-+              RUNTIME_ARGS+=(--dir /run/flatpak)
-+              RUNTIME_ARGS+=(--bind "$portal_docs" /run/flatpak/doc)
++                    mkdir -p -- "$portal_instance_dir"
++                    chmod 700 -- "$portal_instance_dir"
++                    (
++                      umask 077
++                      printf '[Application]\nname=%s\n\n[Instance]\ninstance-id=%s\n' \
++                        "$portal_app_id" "$portal_instance_id" > "$portal_instance_dir/flatpak-info"
++                    )
 +
-+              # Make the canonical document-portal path resolve to
-+              # Element's restricted document view.
-+              RUNTIME_ARGS+=(--symlink ../../flatpak/doc "''${XDG_RUNTIME_DIR:-/run/user/$UID}/doc")
-+            ''))
-+          ) state
++                    export portal_instance_dir
++                    RUNTIME_ARGS+=(--ro-bind "$portal_instance_dir/flatpak-info" /.flatpak-info)
++                  ''}
++                  ${lib.optionalString systemActive ''
++                    DBUS_SYSTEM_BUS_ADDRESS="''${DBUS_SYSTEM_BUS_ADDRESS:-unix:path=/run/dbus/system_bus_socket}"
++                    export DBUS_SYSTEM_BUS_ADDRESS
++                  ''}
++                  PROXIED_DBUS_SOCKET_DIR=$(mktemp -d)
++                  export PROXIED_DBUS_SOCKET_DIR
++                  mkfifo "$PROXIED_DBUS_SOCKET_DIR/ready"
++                  exec {XDG_DBUS_PROXY_READY_FD}<>"$PROXIED_DBUS_SOCKET_DIR/ready"
++                  ${lib.getExe proxy} \
++                    --fd="$XDG_DBUS_PROXY_READY_FD" \
++                    ${lib.concatStringsSep " " proxyArgs} \
++                    &
++                  PROXY_PID=$!
++                  IFS= read -rn1 -u "$XDG_DBUS_PROXY_READY_FD"
++                '')
++                (add-cleanup ''
++                  kill "$PROXY_PID"
++                  if [ -e "''${PROXIED_DBUS_SOCKET_DIR-}" ]; then
++                    rm -rf "$PROXIED_DBUS_SOCKET_DIR"
++                  fi
++                '')
++                (rw-bind (noescape "\"$PROXIED_DBUS_SOCKET_DIR\"") "/dbus")
++              ]
++              ++ (lib.concatMap (bus: [
++                (set-env busConfig.${bus}.envVar (noescape "\"unix:path=/dbus/${bus}\""))
++              ]) activeBuses)
++              ++ (lib.optionals (sessionActive && appId != null) [
++                (add-cleanup ''
++                  if [ -n "''${portal_instance_dir:-}" ]; then
++                    rm -rf -- "$portal_instance_dir"
++                  fi
++                '')
++                (add-runtime ''
++                  portal_docs="''${XDG_RUNTIME_DIR:-/run/user/$UID}/doc/by-app/"${lib.escapeShellArg appId}
++
++                  if [ ! -d "$portal_docs" ]; then
++                    echo "Element document-portal view is missing: $portal_docs" >&2
++                    exit 1
++                  fi
++
++                  RUNTIME_ARGS+=(--dir /run/flatpak)
++                  RUNTIME_ARGS+=(--bind "$portal_docs" /run/flatpak/doc)
++                  RUNTIME_ARGS+=(--bind "$portal_docs" "''${XDG_RUNTIME_DIR:-/run/user/$UID}/doc")
++                '')
++              ])
++            ) state
          )
        ))
      ];
++in
++{
++  sig = "{ bus? :: \"session\" | \"system\", own? :: [String], talk? :: [String], see? :: [String], call? :: [String], broadcast? :: [String] } -> Permission";
++  doc = ''
++    Grants access to dbus, using
++    [`xdg-dbus-proxy`](https://github.com/flatpak/xdg-dbus-proxy) (inside a
++    jail itself) to filter messages that can be sent/received.
++
++    By default, this grants access to the session bus. Set `bus = "system"`
++    to grant access to the system bus instead.
++
++    All of the args in the passed attrset turn into arguments for
++    `xdg-dbus-proxy`. They are all optional.
++
++    Example:
++    ```
++    dbus {
++      talk = [
++        "ca.desrt.dconf"
++        "org.a11y.Bus"
++        "org.freedesktop.DBus"
++        "org.freedesktop.portal.*"
++        "org.gtk.vfs"
++        "org.gtk.vfs.*"
++      ];
++    }
++    ```
++
++    To access the system bus:
++    ```
++    dbus {
++      bus = "system";
++      talk = [ "org.freedesktop.login1" ];
++    }
++    ```
++
++    Multiple calls to `dbus` will only run a single xdg-dbus-proxy with a
++    union of all passed own/talk/see/call/broadcast permissions for each bus.
++    This makes it possible to write wrapper combinators for specific dbus
++    permissions and use them in conjunction with each other.
++  '';
++  impl = mkPermission;
+ }
+diff --git a/lib/combinators/fake-passwd.nix b/lib/combinators/fake-passwd.nix
+index 3eb4fdd..89d0ce6 100644
+--- a/lib/combinators/fake-passwd.nix
++++ b/lib/combinators/fake-passwd.nix
+@@ -36,6 +36,7 @@ in
+         echo "$(id -gn):x:$(id -g):" >> ${helpers.dataDirSubPath "group"}
+       fi
+     '')
++    (helpers.pushState "additionalRuntimeClosures" pkgs.shadow)
+     (ro-bind (noescape (helpers.dataDirSubPath "passwd")) "/etc/passwd")
+     (ro-bind (noescape (helpers.dataDirSubPath "group")) "/etc/group")
+   ];
+diff --git a/lib/combinators/unsafe-system-bus.nix b/lib/combinators/unsafe-system-bus.nix
+new file mode 100644
+index 0000000..cb64684
+--- /dev/null
++++ b/lib/combinators/unsafe-system-bus.nix
+@@ -0,0 +1,34 @@
++{ combinators, ... }:
++let
++  inherit (combinators)
++    add-runtime
++    compose
++    noescape
++    set-env
++    ;
++in
++{
++  sig = "Permission";
++  doc = ''
++    Exposes the D-Bus system bus to the jailed program.
++
++    This does no message filtering so it is marked as unsafe. If you want more
++    control over the messages that can be sent/received, consider using the
++    [dbus](#dbus) combinator with `bus = "system"`.
++  '';
++  impl = compose [
++    (add-runtime ''
++      DBUS_SYSTEM_BUS_ADDRESS="''${DBUS_SYSTEM_BUS_ADDRESS:-unix:path=/run/dbus/system_bus_socket}"
++      export DBUS_SYSTEM_BUS_ADDRESS
++
++      case "$DBUS_SYSTEM_BUS_ADDRESS" in
++        unix:path=*)
++          _jail_nix_system_bus_socket="''${DBUS_SYSTEM_BUS_ADDRESS#unix:path=}"
++          _jail_nix_system_bus_socket="''${_jail_nix_system_bus_socket%%,*}"
++          RUNTIME_ARGS+=(--ro-bind-try "$_jail_nix_system_bus_socket" "$_jail_nix_system_bus_socket")
++          ;;
++      esac
++    '')
++    (set-env "DBUS_SYSTEM_BUS_ADDRESS" (noescape "\"$DBUS_SYSTEM_BUS_ADDRESS\""))
++  ];
++}

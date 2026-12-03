@@ -16,9 +16,9 @@
       lib = inputs.nixpkgs.lib;
       lib-custom = nixpkgs-overlay.lib;
       overlays = [
-        (import ./jail-nix jail-nix)
         agenix.overlays.default
         nixpkgs-overlay.overlays.default
+        (import ./jail-nix jail-nix)
       ];
 
       patchFlake =

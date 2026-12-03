@@ -92,15 +92,10 @@ in
     repository = "rclone:proton:/backup/${config.networking.hostName}/privatebin";
     rcloneOptions.protondrive-replace-existing-draft = true;
     passwordFile = config.age.secrets."restic-privatebin".path;
-    pruneOpts = [
-      "--keep-daily 7"
-      "--keep-weekly 5"
-      "--keep-monthly 12"
-      "--keep-yearly 75"
-    ];
     timerConfig = {
       OnCalendar = "02:15";
       Persistent = true;
     };
+    inherit (config.vars.restic) pruneOpts;
   };
 }

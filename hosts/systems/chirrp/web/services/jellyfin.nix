@@ -31,6 +31,8 @@ in
   ];
 
   web.sites.jellyfin = {
+    name = "media";
+    aliases = [ "jellyfin" ];
     reverseProxy = config.web.ports.jellyfin;
     locations = {
       "/".nginxConfig.extraConfig = ''
@@ -45,9 +47,10 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "jellyfin";
+      scheme = "https";
       static_configs = [
         {
-          targets = [ "127.0.0.1:${toString config.web.ports.jellyfin}" ];
+          targets = [ config.web.sites.jellyfin.domain ];
           labels.instance = config.networking.hostName;
         }
       ];

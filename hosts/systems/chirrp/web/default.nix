@@ -18,7 +18,6 @@
   web = {
     primaryDomain = "nlintn.de";
     extraDomains = [
-      "tn.nlintn.de"
     ];
     defaultRobotsTxtContent = ''
       User-agent: *

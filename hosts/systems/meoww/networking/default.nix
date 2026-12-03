@@ -9,7 +9,7 @@
   ];
 
   networking = {
-    usePredictableInterfaceNames = false;
+    usePredictableInterfaceNames = true;
 
     networkmanager = {
       enable = true;

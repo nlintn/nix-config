@@ -68,7 +68,7 @@ in
         magic_dns = true;
         base_domain = "ts.${config.web.primaryDomain}";
         override_local_dns = false;
-        search_domains = [ "tn.${config.web.primaryDomain}" ];
+        search_domains = [ config.web.primaryDomain ] ++ config.web.extraDomains;
         extra_records_path = "/var/lib/headscale/extra-records.json";
       };
 

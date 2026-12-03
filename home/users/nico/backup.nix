@@ -19,6 +19,7 @@
       }-${config.home.username}/home";
       passwordFile = config.age.secrets."restic-home".path;
       pruneOpts = [
+        "--max-repack-size 20G"
         "--keep-hourly 24"
         "--keep-daily 7"
         "--keep-weekly 5"

@@ -74,4 +74,13 @@
     redis.package = pkgs.valkey;
     # smartd.enable = true; TODO
   };
+
+  vars.restic.pruneOpts = [
+    "--max-repack-size 20G"
+    "--keep-hourly 24"
+    "--keep-daily 7"
+    "--keep-weekly 5"
+    "--keep-monthly 12"
+    "--keep-yearly 75"
+  ];
 }

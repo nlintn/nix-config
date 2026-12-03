@@ -35,10 +35,17 @@
       defaultShared = true;
       drivers = [ pkgs.canon-cups-ufr2 ];
     };
+    ipp-usb.enable = true;
     avahi = {
       enable = true;
       nssmdns4 = true;
       openFirewall = true;
     };
   };
+
+  hardware.sane = {
+    enable = true;
+  };
+  hardware.sane.extraBackends = [ pkgs.sane-airscan ];
+  services.udev.packages = [ pkgs.sane-airscan ];
 }

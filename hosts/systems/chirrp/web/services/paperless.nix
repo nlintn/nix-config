@@ -106,13 +106,8 @@ in
     repository = "rclone:proton:/backup/${config.networking.hostName}/paperless";
     rcloneOptions.protondrive-replace-existing-draft = true;
     passwordFile = config.age.secrets."restic-paperless".path;
-    pruneOpts = [
-      "--keep-daily 7"
-      "--keep-weekly 5"
-      "--keep-monthly 12"
-      "--keep-yearly 75"
-    ];
     timerConfig = null;
+    inherit (config.vars.restic) pruneOpts;
   };
   systemd.services.paperless-exporter.onSuccess = [ "restic-backups-paperless.service" ];
 }

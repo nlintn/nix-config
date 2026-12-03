@@ -19,9 +19,10 @@ in
     fsType = "zfs";
   };
 
+  web.uds.dawarich = {
+    serviceName = config.systemd.services.dawarich-web.name;
+  };
   web.ports = {
-    dawarich = null;
-
     metrics_dawarich = null;
     metrics_dawarich_sidekiq = null;
   };
@@ -30,6 +31,7 @@ in
     enable = true;
     package = pkgs-unstable.dawarich; # TODO: switch back to pkgs-stable
     configureNginx = false;
+    unixSocket = config.web.uds.dawarich.path;
     webPort = config.web.ports.dawarich;
     localDomain = config.web.sites.dawarich.domain;
     environment = {
@@ -108,15 +110,10 @@ in
     repository = "rclone:proton:/backup/${config.networking.hostName}/dawarich";
     rcloneOptions.protondrive-replace-existing-draft = true;
     passwordFile = config.age.secrets."restic-dawarich".path;
-    pruneOpts = [
-      "--keep-daily 7"
-      "--keep-weekly 5"
-      "--keep-monthly 12"
-      "--keep-yearly 75"
-    ];
     timerConfig = {
       OnCalendar = "03:15";
       Persistent = true;
     };
+    inherit (config.vars.restic) pruneOpts;
   };
 }

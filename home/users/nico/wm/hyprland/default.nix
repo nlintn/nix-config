@@ -76,18 +76,29 @@
   xdg.portal = {
     enable = lib.mkDefault true;
     extraPortals = with pkgs; [
-      xdg-desktop-portal-gnome
       xdg-desktop-portal-gtk
     ]; # hyprland already auto added
     config."hyprland" = {
       default = [
         "hyprland"
-        "gnome"
         "gtk"
       ];
     };
     xdgOpenUsePortal = true;
   };
+
+  xdg.configFile."hypr/hyprtoolkit.conf".text = lib.generators.toKeyValue { } (
+    with config.colorScheme.palette;
+    {
+      background = "0xff${base00}";
+      base = "0xff${base01}";
+      text = "0xff${base05}";
+      alternate_base = "0xff${base02}";
+      bright_text = "0xff${base06}";
+      accent = "0xff${base0E}";
+      accent_secondary = "0xff${base0F}";
+    }
+  );
 
   home.sessionVariables.GTK_IM_MODULE = "simple";
 }

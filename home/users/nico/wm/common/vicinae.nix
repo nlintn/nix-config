@@ -17,7 +17,6 @@ in
     extensions = with pkgs.vicinaeExtensions; [
       bluetooth
       color-converter
-      firefox
       kde-connect
       nerdfont-search
       nix
@@ -77,9 +76,7 @@ in
         "@Gelei/vicinae-extension-bluetooth-0" = {
           preferences.connectionToggleable = true;
         };
-        "@knoopx/vicinae-extension-firefox-0" = {
-          preferences.profile_dir = config.programs.firefox.configPath;
-        };
+        ai.enabled = false;
         applications = {
           preferences = {
             defaultAction = "launch";
@@ -96,6 +93,7 @@ in
             sponsor.enabled = false;
           };
         };
+        dictation.enabled = false;
         files.preferences = {
           autoIndexing = true;
           excludedIndexingPaths = [ config.xdg.cacheHome ];
@@ -152,6 +150,7 @@ in
       };
     };
   };
+  xdg.configFile."vicinae/settings.json".force = true;
   xdg.dataFile."vicinae/shortcuts/shortcuts.json" = {
     force = true;
     text = lib.toJSON [

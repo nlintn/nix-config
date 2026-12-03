@@ -12,6 +12,7 @@
     dates = "daily";
     flags = [
       "--update-input nixpkgs"
+      "--update-input nixpkgs-stable"
       "--update-input nixpkgs-overlay"
       "-L"
       "--no-write-lock-file"

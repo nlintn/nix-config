@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   ...
 }:
 
@@ -15,6 +16,21 @@
     port = config.web.ports.prometheus;
     listenAddress = "127.0.0.1";
     webExternalUrl = config.web.sites.prometheus.url;
+    rules = lib.map (lib.generators.toYAML { }) [
+      {
+        groups = [
+          {
+            name = "systemd";
+            rules = [
+              {
+                alert = "SystemdUnitFailed";
+                expr = "systemd_unit_state{state=\"failed\"} == 1";
+              }
+            ];
+          }
+        ];
+      }
+    ];
   };
 
   web.sites.prometheus = {

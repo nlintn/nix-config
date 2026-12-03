@@ -649,9 +649,9 @@ in
         name = "pin_stay_focused_open_with_popup";
         pin = true;
         stay_focused = true;
-        match.initial_class = "xdg-desktop-portal-gnome";
+        match.initial_class = "xdg-desktop-portal-gtk";
         match.initial_title = lib.concatStringsSep "|" [
-          "Open With"
+          "Open With…"
         ];
       }
       {
@@ -715,7 +715,7 @@ in
   layer_rule = [
     {
       name = "blur_popup";
-      match.namespace = "avizo|";
+      match.namespace = "avizo|swaync.*|";
       blur = true;
       ignore_alpha = 0;
       xray = false;
@@ -893,7 +893,7 @@ in
 
     misc = {
       allow_session_lock_restore = true;
-      anr_missed_pings = 3;
+      anr_missed_pings = 5;
       close_special_on_empty = false;
       disable_autoreload = true;
       disable_hyprland_logo = true;

@@ -36,6 +36,24 @@ in
       IMMICH_MICROSERVICES_METRICS_PORT = toString config.web.ports.metrics_immich-microservices;
     };
     settings = {
+      backup = {
+        database = {
+          cronExpression = "0 04 * * *";
+          enabled = false;
+          keepLastAmount = 1;
+        };
+      };
+      image = {
+        colorspace = "p3";
+        fullsize.enabled = false;
+        preview.format = "webp";
+        thumbnail.format = "webp";
+      };
+      library = {
+        watch.enabled = false;
+        scan.enabled = false;
+      };
+      newVersionCheck.enabled = false;
       oauth = {
         enabled = true;
         autoLaunch = true;
@@ -49,9 +67,11 @@ in
         defaultStorageQuota = null;
         storageQuotaClaim = "immich_quota";
       };
-      newVersionCheck.enabled = false;
+      passkey.enabled = false;
       passwordLogin.enabled = false;
+      reverseGeocoding.enabled = true;
       server.externalDomain = config.web.sites.immich.url;
+      storageTemplate.enabled = false;
     };
     database = {
       enable = true;
@@ -120,15 +140,10 @@ in
     repository = "rclone:proton:/backup/${config.networking.hostName}/immich";
     rcloneOptions.protondrive-replace-existing-draft = true;
     passwordFile = config.age.secrets."restic-immich".path;
-    pruneOpts = [
-      "--keep-daily 7"
-      "--keep-weekly 5"
-      "--keep-monthly 12"
-      "--keep-yearly 75"
-    ];
     timerConfig = {
       OnCalendar = "04:30";
       Persistent = true;
     };
+    inherit (config.vars.restic) pruneOpts;
   };
 }

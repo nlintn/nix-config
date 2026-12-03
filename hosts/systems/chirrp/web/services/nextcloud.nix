@@ -80,15 +80,10 @@ in
     repository = "rclone:proton:/backup/${config.networking.hostName}/nextcloud";
     rcloneOptions.protondrive-replace-existing-draft = true;
     passwordFile = config.age.secrets."restic-nextcloud".path;
-    pruneOpts = [
-      "--keep-daily 7"
-      "--keep-weekly 5"
-      "--keep-monthly 12"
-      "--keep-yearly 75"
-    ];
     timerConfig = {
       OnCalendar = "05:00";
       Persistent = true;
     };
+    inherit (config.vars.restic) pruneOpts;
   };
 }

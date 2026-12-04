@@ -48,7 +48,6 @@ in
       preview_format = "webp";
     };
     config = {
-      adminuser = null;
       dbtype = "pgsql";
     };
     database.createLocally = true;

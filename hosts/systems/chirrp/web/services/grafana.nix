@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   ...
 }:
 
@@ -64,6 +65,9 @@ in
       };
       metrics.enabled = true;
     };
+    declarativePlugins = with pkgs.grafanaPlugins; [
+      prometheus
+    ];
     provision = {
       enable = true;
       datasources.settings.datasources = [

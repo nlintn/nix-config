@@ -1,6 +1,5 @@
 {
   config,
-  pkgs-unstable,
   ...
 }:
 
@@ -24,7 +23,6 @@ in
 
   services.immich = {
     enable = true;
-    package = pkgs-unstable.immich; # TODO: switch back to pkgs-stable
     host = "127.0.0.1";
     port = config.web.ports.immich;
     mediaLocation = dir;

@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs-unstable,
   ...
 }:
 
@@ -12,11 +11,6 @@ let
   backupDir = "/var/backup/paperless";
 in
 {
-  disabledModules = [ "services/misc/paperless.nix" ]; # TODO: remove after 26.11
-  imports = [
-    "${pkgs-unstable.path}/nixos/modules/services/misc/paperless.nix"
-  ];
-
   fileSystems.${mediaDir} = {
     device = "zp1-chirrp/media/paperless";
     fsType = "zfs";
@@ -28,7 +22,6 @@ in
 
   services.paperless = {
     enable = true;
-    package = pkgs-unstable.paperless-ngx;
     configureTika = true;
     database.createLocally = true;
     passwordFile = config.age.secrets.paperless-admin_pass.path;

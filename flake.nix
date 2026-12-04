@@ -47,13 +47,14 @@
           };
         };
 
-      patches-stable = [ ];
+      patches-stable = [
+        ./patches/555876.patch
+      ];
       nixpkgs-stable-patched = patchFlake nixpkgs-stable patches-stable;
       lib-stable = system: (nixpkgs-stable-patched system).lib;
       pkgs-stable = importPkgs nixpkgs-stable-patched;
 
       patches-unstable = [
-        ./patches/555876.patch
       ];
       nixpkgs-unstable-patched = patchFlake nixpkgs patches-unstable;
       lib-unstable = system: (nixpkgs-unstable-patched system).lib;
@@ -137,7 +138,7 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     nixpkgs-overlay = {
       url = "github:nlintn/nixpkgs-overlay";

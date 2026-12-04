@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs-unstable,
   ...
 }:
 
@@ -11,11 +10,7 @@ let
   clientSecretFile = "headscale-client_secret";
 in
 {
-  disabledModules = [ "services/networking/headscale.nix" ]; # TODO: remove after 26.11
-
   imports = [
-    "${pkgs-unstable.path}/nixos/modules/services/networking/headscale.nix"
-
     ./dns.nix
     ./headplane.nix
   ];
@@ -30,7 +25,6 @@ in
 
   services.headscale = {
     enable = true;
-    package = pkgs-unstable.headscale;
     address = "127.0.0.1";
     port = config.web.ports.headscale;
     settings = {

@@ -1,6 +1,5 @@
 {
   config,
-  pkgs-unstable,
   ...
 }:
 
@@ -15,9 +14,6 @@ let
   headscaleSrv = config.systemd.services.headscale;
 in
 {
-  disabledModules = [ "services/networking/headplane.nix" ]; # TODO: remove after 26.11
-  imports = [ "${pkgs-unstable.path}/nixos/modules/services/networking/headplane.nix" ];
-
   age.secrets.${clientSecretFile}.owner = headplaneSrv.serviceConfig.User;
   age.secrets.${cookieSecretFile}.owner = headplaneSrv.serviceConfig.User;
 
@@ -25,8 +21,6 @@ in
 
   services.headplane = {
     enable = true;
-    package = pkgs-unstable.headplane;
-    agent.package = pkgs-unstable.headplane-agent;
     settings = {
       server = {
         host = "127.0.0.1";

@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs-unstable,
   ...
 }:
 
@@ -11,9 +10,6 @@ let
   dir = "/var/lib/dawarich";
 in
 {
-  disabledModules = [ "services/web-apps/dawarich.nix" ]; # TODO: remove after 26.11
-  imports = [ "${pkgs-unstable.path}/nixos/modules/services/web-apps/dawarich.nix" ]; # TODO "
-
   fileSystems.${dir} = {
     device = "zp1-chirrp/data/dawarich";
     fsType = "zfs";
@@ -29,7 +25,6 @@ in
 
   services.dawarich = {
     enable = true;
-    package = pkgs-unstable.dawarich; # TODO: switch back to pkgs-stable
     configureNginx = false;
     unixSocket = config.web.uds.dawarich.path;
     webPort = config.web.ports.dawarich;

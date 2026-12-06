@@ -1,9 +1,10 @@
 {
   config,
   lib,
+  private,
   pkgs,
   ...
-}:
+}@args:
 
 let
   grep = lib.getExe pkgs.gnugrep;
@@ -31,14 +32,14 @@ in
         ControlPath = "\${XDG_RUNTIME_DIR}/ssh-mux-%h-%C";
         ControlPersist = "30s";
       };
-    };
+    }
+    // private."home/nico/ssh.nix".importArgsOr args { };
     extraOptionOverrides = {
       CheckHostIP = "yes";
       StrictHostKeyChecking = "ask";
       UpdateHostKeys = "ask";
       VerifyHostKeyDNS = "ask";
     };
-    includes = [ "host-config" ];
   };
 
   services.ssh-agent.enable = true;

@@ -59,11 +59,9 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "hedgedoc";
-      scheme = "https";
       static_configs = [
         {
           targets = [ config.web.sites.hedgedoc.domain ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

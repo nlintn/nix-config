@@ -113,12 +113,12 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "headscale";
+      scheme = "http";
       static_configs = [
         {
           targets = [
             cfg.settings.metrics_listen_addr
           ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

@@ -87,11 +87,9 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "oauth2-proxy";
-      scheme = "https";
       static_configs = [
         {
           targets = [ config.web.sites.oauth2-proxy.domain ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

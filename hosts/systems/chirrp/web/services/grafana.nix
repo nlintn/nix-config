@@ -95,11 +95,9 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "grafana";
-      scheme = "https";
       static_configs = [
         {
           targets = [ config.web.sites.grafana.domain ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

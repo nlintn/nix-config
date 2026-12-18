@@ -47,11 +47,9 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "jellyfin";
-      scheme = "https";
       static_configs = [
         {
           targets = [ config.web.sites.jellyfin.domain ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

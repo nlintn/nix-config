@@ -53,6 +53,7 @@ in
     |> lib.mapAttrsToList (
       n: v: {
         job_name = n;
+        scheme = "http";
         static_configs = [
           {
             targets =
@@ -62,7 +63,6 @@ in
               [
                 "${listenAddress}:${toString port}"
               ];
-            labels.instance = config.networking.hostName;
           }
         ];
       }

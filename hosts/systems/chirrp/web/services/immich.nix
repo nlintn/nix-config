@@ -120,13 +120,13 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "immich";
+      scheme = "http";
       static_configs = [
         {
           targets = [
             "127.0.0.1:${cfg.environment.IMMICH_API_METRICS_PORT}"
             "127.0.0.1:${cfg.environment.IMMICH_MICROSERVICES_METRICS_PORT}"
           ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

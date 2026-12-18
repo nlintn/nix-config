@@ -56,12 +56,12 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "pocket-id";
+      scheme = "http";
       static_configs = [
         {
           targets = [
             "127.0.0.1:${toString cfg.settings.OTEL_EXPORTER_PROMETHEUS_PORT}"
           ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

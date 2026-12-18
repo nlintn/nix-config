@@ -83,13 +83,11 @@ in
   services.prometheus.scrapeConfigs = [
     {
       job_name = "dawarich";
-      scheme = "https";
       static_configs = [
         {
           targets = [
             config.web.sites.dawarich.domain
           ];
-          labels.instance = config.networking.hostName;
         }
       ];
       basic_auth = {

@@ -135,11 +135,9 @@
   services.prometheus.scrapeConfigs = [
     {
       job_name = "dnscrypt-proxy";
-      scheme = "https";
       static_configs = [
         {
           targets = [ config.web.sites.dns-monitoring.domain ];
-          labels.instance = config.networking.hostName;
         }
       ];
     }

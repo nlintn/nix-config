@@ -13,6 +13,7 @@ in
     defaults = {
       email = "acme@${config.web.primaryDomain}";
       dnsResolver = "1.1.1.1:53";
+      keyType = "ec384";
 
       dnsProvider = "netcup";
       environmentFile = config.age.secrets."acme-netcup-env".path;

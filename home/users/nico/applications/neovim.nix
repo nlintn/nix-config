@@ -23,7 +23,7 @@ in
   home.packages = [ pkg ];
 
   programs.neovide = {
-    # enable = true; TODO: reenable after not broken anymore
+    enable = true;
     settings = {
       neovim-bin = bin;
     };

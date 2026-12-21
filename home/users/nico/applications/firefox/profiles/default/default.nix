@@ -5,7 +5,7 @@
 {
   isDefault = true;
   search = {
-    default = "ddg";
+    default = "google";
     privateDefault = "ddg";
     force = true;
   };

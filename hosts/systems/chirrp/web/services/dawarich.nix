@@ -16,8 +16,9 @@ in
   };
 
   web.uds.dawarich = {
-    serviceName = config.systemd.services.dawarich-web.name;
+    serviceName = "dawarich-web";
   };
+  systemd.sockets.dawarich-web.socketConfig.SocketGroup = config.web.uds.dawarich.group;
   web.ports = {
     metrics_dawarich = null;
     metrics_dawarich_sidekiq = null;
@@ -27,8 +28,9 @@ in
     enable = true;
     configureNginx = false;
     unixSocket = config.web.uds.dawarich.path;
-    webPort = config.web.ports.dawarich;
     localDomain = config.web.sites.dawarich.domain;
+    secretKeyBaseFile = config.age.secrets."dawarich-secret_key".path;
+    archiveEncryptionKeyFile = config.age.secrets."dawarich-archive_key".path;
     environment = {
       APPLICATION_HOSTS = lib.concatStringsSep "," config.web.sites.dawarich.allDomains;
 
@@ -74,7 +76,7 @@ in
         nginxConfig.tryFiles = "$uri @proxy";
       };
       "@proxy" = {
-        reverseProxy = config.web.ports.dawarich;
+        reverseProxy = config.web.uds.dawarich.path;
         nginxConfig.proxyWebsockets = true;
       };
     };

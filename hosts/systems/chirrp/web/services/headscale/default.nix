@@ -69,7 +69,6 @@ in
       unix_socket_permission = "0770";
 
       oidc = {
-        only_start_if_oidc_is_available = false;
         issuer = config.web.sites.auth.url;
         client_id = "headscale";
         client_secret_path = config.age.secrets.${clientSecretFile}.path;

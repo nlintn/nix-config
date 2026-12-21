@@ -95,6 +95,7 @@ in
   web.sites.immich = {
     name = "photos";
     aliases = [ "immich" ];
+    restrictAccess.origin.enable = true;
     reverseProxy = config.web.ports.immich;
     locations = {
       "/".nginxConfig.proxyWebsockets = true;

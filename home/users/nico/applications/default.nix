@@ -85,7 +85,9 @@
   services.batsignal = {
     enable = true;
     extraArgs = [
-      "-d0"
+      "-w20"
+      "-c10"
+      "-d5"
       "-e"
       "-f0"
       "-m30"

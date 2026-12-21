@@ -33,6 +33,10 @@ in
   web.sites.jellyfin = {
     name = "media";
     aliases = [ "jellyfin" ];
+    restrictAccess = {
+      auth.enable = true;
+      origin.enable = true;
+    };
     reverseProxy = config.web.ports.jellyfin;
     locations = {
       "/".nginxConfig.extraConfig = ''

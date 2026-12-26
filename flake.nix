@@ -160,6 +160,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    impermanence = {
+      url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "";
+      inputs.home-manager.follows = "";
+    };
+
     jail-nix.url = "sourcehut:~alexdavid/jail.nix";
 
     lanzaboote = {

@@ -17,6 +17,7 @@
     ./hardware-configuration.nix
     ./hardware-extra.nix
     ./hw-accel.nix
+    ./impermanence.nix
     ./network-configuration.nix
     ./nix-configuration.nix
     ./passless-boot

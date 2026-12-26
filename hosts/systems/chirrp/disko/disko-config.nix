@@ -47,6 +47,7 @@
       pool = {
         type = "lvm_vg";
         lvs = {
+          nix = {
           swap = {
             size = "16G";
             content = {
@@ -55,12 +56,11 @@
               resumeDevice = false;
             };
           };
-          root = {
             size = "100%";
             content = {
               type = "filesystem";
               format = "ext4";
-              mountpoint = "/";
+              mountpoint = "/nix";
               mountOptions = [
                 "defaults"
                 "x-systemd.device-timeout=infinity"
@@ -70,6 +70,14 @@
           };
         };
       };
+    };
+    nodev."/" = {
+      fsType = "tmpfs";
+      mountOptions = [
+        "size=25%"
+        "defaults"
+        "mode=755"
+      ];
     };
   };
 }

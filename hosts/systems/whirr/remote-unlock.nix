@@ -22,7 +22,8 @@
           ];
           hostKeys = [
             "/etc/initrd-secrets/ssh_host_rsa_key"
-            "/etc/initrd-secrets/ssh_host_ed25519_key"
+            "/etc/initrd-secrets/ssh_host_ecdsa_key"
+            "/etc/initrd-secrets/ssh_host_mldsa44_ed25519_key"
           ];
         };
       };

@@ -85,7 +85,7 @@ in
       allowedIPsAsRoutes = true;
       peers = [
         {
-          publicKey = "jFN4gAvE/JXtg201o2MqMk3PfI87v1DTpojc5+SE8Gc=";
+          publicKey = "1iXYEQgqUpiQf1Zj7fvYpSSEAUU7hgK3dUm7Js1li2g=";
           presharedKeyFile = config.age.secrets."chirrp_whirr-wg_psk.key".path;
           persistentKeepalive = 25;
           allowedIPs = [

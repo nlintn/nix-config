@@ -24,8 +24,6 @@ in
     type = "qsv";
     device = "/dev/dri/renderD128";
   };
-  systemd.services.jellyfin.environment.LIBVA_DRIVER_NAME =
-    config.environment.sessionVariables.LIBVA_DRIVER_NAME;
   users.users.${cfg.user}.extraGroups = [
     "video"
     "render"

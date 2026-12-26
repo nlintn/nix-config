@@ -1,24 +1,31 @@
 {
-  config,
+  inputs,
+  lib,
+  pkgs,
   ...
 }:
 
 {
-  environment.systemPackages = [
-    config.boot.loader.limine.secureBoot.sbctl
+  imports = [
+    inputs.lanzaboote.nixosModules.lanzaboote
   ];
 
-  boot.loader = {
-    timeout = 1;
-    limine = {
+  environment.systemPackages = [
+    pkgs.sbctl
+  ];
+
+  boot = {
+    loader.systemd-boot.enable = lib.mkForce false;
+    # timeout = 1;
+    lanzaboote = {
       enable = true;
-      secureBoot = {
+      configurationLimit = 20;
+      pkiBundle = "/var/lib/sbctl";
+      autoGenerateKeys.enable = true;
+      autoEnrollKeys = {
         enable = true;
-        autoGenerateKeys = true;
+        autoReboot = true;
       };
-      enableEditor = false;
-      panicOnChecksumMismatch = true;
-      maxGenerations = 20;
     };
   };
 }

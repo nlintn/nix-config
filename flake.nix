@@ -162,6 +162,12 @@
 
     jail-nix.url = "sourcehut:~alexdavid/jail.nix";
 
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pre-commit.follows = "";
+    };
+
     nix-colors.url = "github:misterio77/nix-colors";
   };
 }

@@ -23,6 +23,7 @@ in
     UMask = lib.mkForce "0007";
     SupplementaryGroups = [ config.vars.shareGroup ];
   };
+  systemd.services.filebrowser.unitConfig.RequiresMountsFor = [ config.vars.shareDir ];
 
   users.users.${cfg.user}.uid = 991;
 

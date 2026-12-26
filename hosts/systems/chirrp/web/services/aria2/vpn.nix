@@ -33,6 +33,7 @@ in
   systemd.tmpfiles.rules = [
     "d ${lib.escapeShellArg "${config.vars.shareDir}/downloads"} 7770 filebrowser ${shareGroup} -"
   ];
+  systemd.services."container@${name}".unitConfig.RequiresMountsFor = [ config.vars.shareDir ];
 
   containers.${name} = {
     inherit

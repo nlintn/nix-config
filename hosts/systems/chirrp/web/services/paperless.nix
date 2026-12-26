@@ -14,6 +14,7 @@ in
   fileSystems.${mediaDir} = {
     device = "zp1-chirrp/media/paperless";
     fsType = "zfs";
+    options = [ "noauto" ];
   };
 
   web.uds.paperless = {
@@ -89,7 +90,11 @@ in
   fileSystems.${backupDir} = {
     device = "zp1-chirrp/backup/paperless";
     fsType = "zfs";
+    options = [ "noauto" ];
   };
+
+  systemd.services.paperless-exporter.unitConfig.RequiresMountsFor = [ backupDir ];
+  systemd.services."restic-backups-paperless".unitConfig.RequiresMountsFor = [ backupDir ];
 
   services.paperless.exporter = {
     enable = true;

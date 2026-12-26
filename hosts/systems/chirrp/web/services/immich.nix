@@ -12,6 +12,7 @@ in
   fileSystems.${dir} = {
     device = "zp1-chirrp/media/immich";
     fsType = "zfs";
+    options = [ "noauto" ];
   };
 
   web.ports = {
@@ -87,6 +88,8 @@ in
   services.immich.accelerationDevices = [ "/dev/dri/renderD128" ];
   systemd.services."immich-server".environment.LIBVA_DRIVER_NAME =
     config.environment.sessionVariables.LIBVA_DRIVER_NAME;
+  systemd.services."immich-server".unitConfig.RequiresMountsFor = [ dir ];
+  systemd.services."restic-backups-immich".unitConfig.RequiresMountsFor = [ dir ];
   users.users.${cfg.user}.extraGroups = [
     "video"
     "render"

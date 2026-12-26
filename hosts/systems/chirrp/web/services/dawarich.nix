@@ -13,6 +13,14 @@ in
   fileSystems.${dir} = {
     device = "zp1-chirrp/data/dawarich";
     fsType = "zfs";
+    options = [ "noauto" ];
+  };
+
+  systemd.services = {
+    dawarich-init-db.unitConfig.RequiresMountsFor = [ dir ];
+    dawarich-sidekiq-all.unitConfig.RequiresMountsFor = [ dir ];
+    dawarich-web.unitConfig.RequiresMountsFor = [ dir ];
+    restic-backups-dawarich.unitConfig.RequiresMountsFor = [ dir ];
   };
 
   web.uds.dawarich = {

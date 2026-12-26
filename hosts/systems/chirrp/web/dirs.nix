@@ -15,6 +15,7 @@
   fileSystems.${config.vars.shareDir} = {
     device = "zp1-chirrp/media/share";
     fsType = "zfs";
+    options = [ "noauto" ];
   };
 
   systemd.tmpfiles.rules = [
@@ -22,6 +23,7 @@
   ];
 
   systemd.services.nginx.serviceConfig.SupplementaryGroups = [ config.vars.shareGroup ];
+  systemd.services.nginx.unitConfig.RequiresMountsFor = [ config.vars.shareDir ];
   web.sites.files = {
     nginxConfig = {
       root = config.vars.shareDir;

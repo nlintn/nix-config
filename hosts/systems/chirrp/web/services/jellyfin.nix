@@ -17,6 +17,7 @@ in
     SupplementaryGroups = [ config.vars.shareGroup ];
     UMask = lib.mkForce "0007";
   };
+  systemd.services.jellyfin.unitConfig.RequiresMountsFor = [ config.vars.shareDir ];
 
   services.jellyfin.hardwareAcceleration = {
     enable = true;

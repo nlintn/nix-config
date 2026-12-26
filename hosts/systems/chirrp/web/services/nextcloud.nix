@@ -14,6 +14,15 @@ in
   fileSystems.${dir} = {
     device = "zp1-chirrp/media/nextcloud";
     fsType = "zfs";
+    options = [ "noauto" ];
+  };
+
+  systemd.services = {
+    nextcloud-setup.unitConfig.RequiresMountsFor = [ dir ];
+    nextcloud-cron.unitConfig.RequiresMountsFor = [ dir ];
+    nextcloud-update-db.unitConfig.RequiresMountsFor = [ dir ];
+    phpfpm-nextcloud.unitConfig.RequiresMountsFor = [ dir ];
+    restic-backups-nextcloud.unitConfig.RequiresMountsFor = [ dir ];
   };
 
   services.nextcloud = {

@@ -12,7 +12,7 @@
           type = "gpt";
           partitions = {
             ESP = {
-              size = "512M";
+              size = "1024M";
               type = "EF00";
               label = "boot";
               content = {
@@ -48,14 +48,6 @@
         type = "lvm_vg";
         lvs = {
           nix = {
-          swap = {
-            size = "16G";
-            content = {
-              type = "swap";
-              discardPolicy = "both";
-              resumeDevice = false;
-            };
-          };
             size = "100%";
             content = {
               type = "filesystem";

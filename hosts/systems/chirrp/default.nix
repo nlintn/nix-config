@@ -73,7 +73,13 @@
       HandlePowerKey = "ignore";
     };
     redis.package = pkgs.valkey;
-    # smartd.enable = true; TODO
+    smartd = {
+      enable = true;
+      extraOptions = [
+        "-A /var/log/smartd/"
+        "--interval=3600"
+      ];
+    };
   };
 
   vars.restic.pruneOpts = [

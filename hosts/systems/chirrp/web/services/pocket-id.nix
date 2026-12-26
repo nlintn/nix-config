@@ -88,7 +88,7 @@ in
     ];
     extraBackupArgs = [
       "--stdin-filename"
-      "pocket-id_export"
+      "pocket-id-export.zip"
     ];
     repository = "rclone:proton:/backup/${config.networking.hostName}/pocket-id";
     rcloneOptions.protondrive-replace-existing-draft = true;

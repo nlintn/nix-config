@@ -8,11 +8,6 @@
   networking = {
     usePredictableInterfaceNames = true;
 
-    networkmanager = {
-      enable = true;
-      unmanaged = [ "interface-name:ve-*" ];
-    };
-
     firewall = {
       enable = true;
       logRefusedPackets = false;
@@ -28,7 +23,6 @@
     ];
     resolvconf.extraOptions = [ "no-aaaa" ]; # No IPv6 for me 💀
     dhcpcd.extraConfig = "nohook resolv.conf";
-    networkmanager.dns = "none";
 
     hosts = {
       "127.0.0.1" = config.web.allDomains;

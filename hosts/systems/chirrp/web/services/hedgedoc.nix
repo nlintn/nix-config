@@ -3,15 +3,7 @@
   ...
 }:
 
-let
-  dir = "/var/lib/hedgedoc";
-in
 {
-  fileSystems.${dir} = {
-    device = "zp1-chirrp/data/hedgedoc";
-    fsType = "zfs";
-  };
-
   web.uds.hedgedoc = { };
 
   services.hedgedoc = {
@@ -50,7 +42,7 @@ in
   web.sites.hedgedoc = {
     reverseProxy = config.web.uds.hedgedoc.path;
     locations = {
-      "/socket.io/".nginxConfig.proxyWebsockets = true;
+      "/api/socket.io/".nginxConfig.proxyWebsockets = true;
       "= /metrics".localhostOnly = true;
       "= /status".localhostOnly = true;
     };
@@ -69,7 +61,7 @@ in
 
   services.restic.backups.hedgedoc = {
     initialize = true;
-    paths = [ dir ];
+    paths = [ "/var/lib/hedgedoc" ];
     repository = "rclone:proton:/backup/${config.networking.hostName}/hedgedoc";
     rcloneOptions.protondrive-replace-existing-draft = true;
     passwordFile = config.age.secrets."restic-hedgedoc".path;

@@ -47,6 +47,8 @@
           enable = true;
           config.allowed_groups = [ "admin" ];
         };
+        origin.enable = true;
+        satisfy = "all";
       };
     };
 

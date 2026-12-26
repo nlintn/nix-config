@@ -146,6 +146,7 @@ in
     restrictAccess = {
       auth.enable = true;
       origin.enable = true;
+      satisfy = "all";
     };
     locations = {
       "/".nginxConfig = {

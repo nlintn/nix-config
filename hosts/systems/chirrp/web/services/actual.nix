@@ -29,5 +29,8 @@
     ];
   };
 
-  web.sites.actual.reverseProxy = config.web.ports.actual;
+  web.sites.actual = {
+    reverseProxy = config.web.ports.actual;
+    restrictAccess.origin.enable = true;
+  };
 }

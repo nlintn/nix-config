@@ -22,6 +22,7 @@
     ./nix-configuration.nix
     ./passless-boot
     ./postgresql.nix
+    ./remote-unlock.nix
     ./users.nix
     ./zfs.nix
 
@@ -46,6 +47,7 @@
     molly-guard
     powertop
     psmisc
+    smartmontools
     strace
     tcpdump
     zfs

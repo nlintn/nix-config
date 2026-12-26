@@ -22,7 +22,10 @@ in
       (lib.getExe' pkgs.util-linux "runuser")
       "-u"
       cfg.superUser
+      "--"
       (lib.getExe' cfg.package "pg_dumpall")
+      "--clean"
+      "--if-exists"
     ];
     extraBackupArgs = [
       "--stdin-filename"

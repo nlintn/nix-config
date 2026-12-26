@@ -36,8 +36,14 @@ let
 in
 {
   systemd.services.headscale-extra-records = {
-    wants = [ config.systemd.services.tailscaled-autoconnect.name ];
-    after = [ config.systemd.services.tailscaled-autoconnect.name ];
+    wants = [
+      config.systemd.services.tailscaled.name
+      config.systemd.services.tailscaled-autoconnect.name
+    ];
+    after = [
+      config.systemd.services.tailscaled.name
+      config.systemd.services.tailscaled-autoconnect.name
+    ];
     wantedBy = [ config.systemd.targets.multi-user.name ];
     serviceConfig = {
       Type = "oneshot";

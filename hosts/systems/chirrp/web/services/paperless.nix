@@ -68,10 +68,7 @@ in
 
   web.sites.paperless = {
     aliases = [ "paperless-ngx" ];
-    restrictAccess = {
-      auth.enable = true;
-      origin.enable = true;
-    };
+    restrictAccess.origin.enable = true;
     reverseProxy = config.web.uds.paperless.path;
     locations = {
       "/static/" = {

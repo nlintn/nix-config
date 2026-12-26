@@ -7,18 +7,10 @@
 
 let
   cfg = config.services.privatebin;
-
-  dir = "/var/lib/privatebin";
 in
 {
-  fileSystems.${dir} = {
-    device = "zp1-chirrp/data/privatebin";
-    fsType = "zfs";
-  };
-
   services.privatebin = {
     enable = true;
-    dataDir = dir;
 
     enableNginx = false;
   };
@@ -84,18 +76,5 @@ in
       User-agent: PrivateBinDirectoryBot
       Disallow: /
     '';
-  };
-
-  services.restic.backups.privatebin = {
-    initialize = true;
-    paths = [ dir ];
-    repository = "rclone:proton:/backup/${config.networking.hostName}/privatebin";
-    rcloneOptions.protondrive-replace-existing-draft = true;
-    passwordFile = config.age.secrets."restic-privatebin".path;
-    timerConfig = {
-      OnCalendar = "02:15";
-      Persistent = true;
-    };
-    inherit (config.vars.restic) pruneOpts;
   };
 }

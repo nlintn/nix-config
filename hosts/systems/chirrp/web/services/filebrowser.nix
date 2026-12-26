@@ -30,12 +30,12 @@ in
   web.sites.browse = {
     reverseProxy = config.web.ports.filebrowser;
     restrictAccess = {
-      satisfy = "all";
       auth = {
         enable = true;
         config.allowed_groups = [ "admin" ];
       };
       origin.enable = true;
+      satisfy = "all";
     };
   };
 }
